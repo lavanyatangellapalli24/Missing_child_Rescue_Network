@@ -1,30 +1,190 @@
-import React from "react";
+import React, {
+  useEffect,
+  useState,
+} from "react";
+
+import { Link } from "react-router-dom";
+
 import Navbar from "../components/navbar";
 
 import "../styles/mcrn.css";
 import "../styles/user_dashboard.css";
 
+
 function UserDashboard() {
+
+  /*
+  =========================================================
+  DASHBOARD DATA
+  =========================================================
+  */
+
+  const [dashboard, setDashboard] =
+    useState({
+      myReports: 0,
+      activeCases: 0,
+      resolvedCases: 0,
+      recentCases: [],
+    });
+
+
+  const [loading, setLoading] =
+    useState(true);
+
+
+  const [error, setError] =
+    useState("");
+
+
+  /*
+  =========================================================
+  FETCH DASHBOARD DATA
+  =========================================================
+  */
+
+  useEffect(() => {
+
+    const fetchDashboard = async () => {
+
+      try {
+
+        setLoading(true);
+        setError("");
+
+
+        const response = await fetch(
+          "http://localhost:5000/api/dashboard"
+        );
+
+
+        if (!response.ok) {
+          throw new Error(
+            "Failed to fetch dashboard"
+          );
+        }
+
+
+        const result =
+          await response.json();
+
+
+        if (!result.success) {
+          throw new Error(
+            result.message ||
+            "Failed to fetch dashboard"
+          );
+        }
+
+
+        setDashboard(result.data);
+
+
+      } catch (err) {
+
+        console.error(
+          "Dashboard error:",
+          err
+        );
+
+
+        setError(
+          "Unable to load dashboard data."
+        );
+
+
+      } finally {
+
+        setLoading(false);
+
+      }
+
+    };
+
+
+    fetchDashboard();
+
+  }, []);
+
+
+  /*
+  =========================================================
+  FORMAT DATE
+  =========================================================
+  */
+
+  const formatDate = (dateValue) => {
+
+    if (!dateValue) {
+      return "Not available";
+    }
+
+
+    const date =
+      new Date(dateValue);
+
+
+    if (Number.isNaN(date.getTime())) {
+      return dateValue;
+    }
+
+
+    return date.toLocaleDateString(
+      "en-IN",
+      {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }
+    );
+
+  };
+
+
+  /*
+  =========================================================
+  FORMAT NUMBER
+
+  1 -> 01
+  8 -> 08
+  12 -> 12
+  =========================================================
+  */
+
+  const formatNumber = (value) => {
+
+    return String(value ?? 0)
+      .padStart(2, "0");
+
+  };
+
+
   return (
+
     <div className="user-dashboard">
 
+
       {/* =====================================================
-          COMMON FIXED NAVBAR
+          COMMON NAVBAR
       ===================================================== */}
+
       <Navbar />
 
 
       {/* =====================================================
           MAIN
       ===================================================== */}
+
       <main className="dashboard-main">
+
 
         {/* =====================================================
             HERO / WELCOME
         ===================================================== */}
+
         <section className="dashboard-hero">
 
           <div className="container dashboard-hero-content">
+
 
             <div className="dashboard-hero-text">
 
@@ -32,33 +192,42 @@ function UserDashboard() {
                 USER DASHBOARD
               </span>
 
+
               <h1>
                 Good afternoon,
                 <span> Rishitha</span> 👋
               </h1>
 
+
               <p>
-                Welcome back. Your contribution can help locate missing
-                children and bring them safely home.
+                Welcome back. Your contribution
+                can help locate missing children
+                and bring them safely home.
               </p>
+
 
               <div className="hero-buttons">
 
-                <a
-                  href="/report-child"
+
+                <Link
+                  to="/report-child"
                   className="dashboard-primary-btn"
                 >
                   <span>+</span>
-                  Report a Missing Child
-                </a>
 
-                <a
-                  href="/search-children"
+                  Report a Missing Child
+                </Link>
+
+
+                <Link
+                  to="/search-children"
                   className="dashboard-outline-btn"
                 >
                   <span>⌕</span>
+
                   Search Missing Children
-                </a>
+                </Link>
+
 
               </div>
 
@@ -66,11 +235,13 @@ function UserDashboard() {
 
 
             {/* HERO HELP CARD */}
+
             <div className="hero-help-card">
 
               <div className="hero-help-icon">
                 !
               </div>
+
 
               <div>
 
@@ -78,18 +249,22 @@ function UserDashboard() {
                   EVERY REPORT MATTERS
                 </span>
 
+
                 <h3>
                   Help us bring children home.
                 </h3>
 
+
                 <p>
-                  If you have information about a missing child,
-                  report it through the network.
+                  If you have information about
+                  a missing child, report it
+                  through the network.
                 </p>
 
               </div>
 
             </div>
+
 
           </div>
 
@@ -99,9 +274,11 @@ function UserDashboard() {
         {/* =====================================================
             QUICK ACCESS
         ===================================================== */}
+
         <section className="dashboard-section">
 
           <div className="container">
+
 
             <div className="section-heading-dashboard">
 
@@ -111,14 +288,17 @@ function UserDashboard() {
                   QUICK ACCESS
                 </span>
 
+
                 <h2>
                   What would you like to do?
                 </h2>
 
               </div>
 
+
               <p>
-                Access the most important services quickly.
+                Access the most important
+                services quickly.
               </p>
 
             </div>
@@ -126,9 +306,11 @@ function UserDashboard() {
 
             <div className="action-grid">
 
+
               {/* SEARCH */}
-              <a
-                href="/search-children"
+
+              <Link
+                to="/search-children"
                 className="action-card"
               >
 
@@ -136,16 +318,20 @@ function UserDashboard() {
                   ⌕
                 </div>
 
+
                 <div className="action-card-content">
 
                   <h3>
                     Search Children
                   </h3>
 
+
                   <p>
-                    Search active missing child cases by name,
-                    age, gender or location.
+                    Search active missing child
+                    cases by name, age, gender
+                    or location.
                   </p>
+
 
                   <span className="action-link">
                     Search cases →
@@ -153,12 +339,13 @@ function UserDashboard() {
 
                 </div>
 
-              </a>
+              </Link>
 
 
               {/* REPORT */}
-              <a
-                href="/report-child"
+
+              <Link
+                to="/report-child"
                 className="action-card action-card-highlight"
               >
 
@@ -166,16 +353,20 @@ function UserDashboard() {
                   +
                 </div>
 
+
                 <div className="action-card-content">
 
                   <h3>
                     Report Missing Child
                   </h3>
 
+
                   <p>
-                    Submit information about a missing child
-                    and create a new report.
+                    Submit information about a
+                    missing child and create a
+                    new report.
                   </p>
+
 
                   <span className="action-link">
                     Report now →
@@ -183,18 +374,20 @@ function UserDashboard() {
 
                 </div>
 
-              </a>
+              </Link>
 
 
               {/* SIGHTING */}
-              <a
-                href="/report-sighting"
-                className="action-card"
+
+              <div
+                className="action-card action-card-disabled"
+                aria-disabled="true"
               >
 
                 <div className="action-icon">
                   ◉
                 </div>
+
 
                 <div className="action-card-content">
 
@@ -202,23 +395,27 @@ function UserDashboard() {
                     Report a Sighting
                   </h3>
 
+
                   <p>
-                    Have you seen a missing child? Submit
-                    a possible sighting immediately.
+                    Have you seen a missing
+                    child? Submit a possible
+                    sighting immediately.
                   </p>
 
+
                   <span className="action-link">
-                    Report sighting →
+                    Report sighting
                   </span>
 
                 </div>
 
-              </a>
+              </div>
 
 
               {/* MY REPORTS */}
-              <a
-                href="/my-cases"
+
+              <Link
+                to="/my-cases"
                 className="action-card"
               >
 
@@ -226,16 +423,20 @@ function UserDashboard() {
                   ▤
                 </div>
 
+
                 <div className="action-card-content">
 
                   <h3>
                     My Reports
                   </h3>
 
+
                   <p>
-                    Track the reports you submitted and
-                    view their current status.
+                    Track the reports you
+                    submitted and view their
+                    current status.
                   </p>
+
 
                   <span className="action-link">
                     View reports →
@@ -243,7 +444,8 @@ function UserDashboard() {
 
                 </div>
 
-              </a>
+              </Link>
+
 
             </div>
 
@@ -255,9 +457,11 @@ function UserDashboard() {
         {/* =====================================================
             ACTIVITY STATS
         ===================================================== */}
+
         <section className="dashboard-section dashboard-section-light">
 
           <div className="container">
+
 
             <div className="section-heading-dashboard">
 
@@ -267,27 +471,47 @@ function UserDashboard() {
                   OVERVIEW
                 </span>
 
+
                 <h2>
                   Your Activity
                 </h2>
 
               </div>
 
-              <a
-                href="/my-cases"
+
+              <Link
+                to="/my-cases"
                 className="dashboard-view-link"
               >
                 View all reports →
-              </a>
+              </Link>
 
             </div>
 
 
+            {/* ERROR */}
+
+            {error && (
+
+              <p
+                style={{
+                  color: "#e02323",
+                  marginBottom: "20px",
+                }}
+              >
+                {error}
+              </p>
+
+            )}
+
+
             <div className="dashboard-stats-grid">
 
+
               {/* MY REPORTS */}
-              <a
-                href="/my-cases"
+
+              <Link
+                to="/my-cases"
                 className="activity-card"
               >
 
@@ -295,11 +519,20 @@ function UserDashboard() {
                   ▤
                 </div>
 
+
                 <div>
 
                   <span className="activity-number">
-                    02
+
+                    {loading
+                      ? "..."
+                      : formatNumber(
+                          dashboard.myReports
+                        )
+                    }
+
                   </span>
+
 
                   <p>
                     My Reports
@@ -307,16 +540,18 @@ function UserDashboard() {
 
                 </div>
 
+
                 <span className="activity-arrow">
                   →
                 </span>
 
-              </a>
+              </Link>
 
 
               {/* ACTIVE CASES */}
-              <a
-                href="/my-cases"
+
+              <Link
+                to="/my-cases"
                 className="activity-card"
               >
 
@@ -324,11 +559,20 @@ function UserDashboard() {
                   ◉
                 </div>
 
+
                 <div>
 
                   <span className="activity-number">
-                    01
+
+                    {loading
+                      ? "..."
+                      : formatNumber(
+                          dashboard.activeCases
+                        )
+                    }
+
                   </span>
+
 
                   <p>
                     Active Cases
@@ -336,16 +580,18 @@ function UserDashboard() {
 
                 </div>
 
+
                 <span className="activity-arrow">
                   →
                 </span>
 
-              </a>
+              </Link>
 
 
               {/* RESOLVED CASES */}
-              <a
-                href="/my-cases"
+
+              <Link
+                to="/my-cases"
                 className="activity-card"
               >
 
@@ -353,11 +599,20 @@ function UserDashboard() {
                   ✓
                 </div>
 
+
                 <div>
 
                   <span className="activity-number">
-                    01
+
+                    {loading
+                      ? "..."
+                      : formatNumber(
+                          dashboard.resolvedCases
+                        )
+                    }
+
                   </span>
+
 
                   <p>
                     Resolved Cases
@@ -365,16 +620,18 @@ function UserDashboard() {
 
                 </div>
 
+
                 <span className="activity-arrow">
                   →
                 </span>
 
-              </a>
+              </Link>
 
 
               {/* NOTIFICATIONS */}
-              <a
-                href="/notifications"
+
+              <Link
+                to="/notifications"
                 className="activity-card"
               >
 
@@ -382,11 +639,13 @@ function UserDashboard() {
                   ♢
                 </div>
 
+
                 <div>
 
                   <span className="activity-number">
                     03
                   </span>
+
 
                   <p>
                     Notifications
@@ -394,11 +653,13 @@ function UserDashboard() {
 
                 </div>
 
+
                 <span className="activity-arrow">
                   →
                 </span>
 
-              </a>
+              </Link>
+
 
             </div>
 
@@ -410,9 +671,11 @@ function UserDashboard() {
         {/* =====================================================
             RECENT CASES + NOTIFICATIONS
         ===================================================== */}
+
         <section className="dashboard-section">
 
           <div className="container">
+
 
             <div className="dashboard-two-column">
 
@@ -420,7 +683,9 @@ function UserDashboard() {
               {/* =================================================
                   RECENT CASES
               ================================================= */}
+
               <section className="dashboard-panel">
+
 
                 <div className="panel-top">
 
@@ -430,128 +695,157 @@ function UserDashboard() {
                       CASE TRACKING
                     </span>
 
+
                     <h2>
                       Recent Reports
                     </h2>
 
+
                     <p>
-                      Track the latest reports submitted by you.
+                      View the latest cases
+                      available in the system.
                     </p>
 
                   </div>
 
-                  <a
-                    href="/my-cases"
+
+                  <Link
+                    to="/search-children"
                     className="panel-view-link"
                   >
                     View all →
-                  </a>
+                  </Link>
 
                 </div>
 
 
                 <div className="case-list">
 
-                  {/* CASE 1 */}
-                  <div className="case-item">
 
-                    <div className="case-number">
-                      MC
-                      <span>1024</span>
-                    </div>
+                  {/* LOADING */}
 
-                    <div className="case-info">
+                  {loading && (
 
-                      <h3>
-                        Missing Child Report
-                      </h3>
-
-                      <p>
-                        Submitted on 18 August 2026
-                      </p>
-
-                    </div>
-
-                    <span className="case-status pending">
-                      Pending
-                    </span>
-
-                    <a
-                      href="/my-cases/MC1024"
-                      className="case-arrow"
+                    <div
+                      style={{
+                        padding: "20px",
+                        color: "#69707a",
+                      }}
                     >
-                      →
-                    </a>
-
-                  </div>
-
-
-                  {/* CASE 2 */}
-                  <div className="case-item">
-
-                    <div className="case-number">
-                      MC
-                      <span>1021</span>
+                      Loading recent reports...
                     </div>
 
-                    <div className="case-info">
+                  )}
 
-                      <h3>
-                        Missing Child Report
-                      </h3>
 
-                      <p>
-                        Submitted on 15 August 2026
-                      </p>
+                  {/* ERROR */}
 
-                    </div>
+                  {!loading &&
+                    error && (
 
-                    <span className="case-status investigation">
-                      Investigation
-                    </span>
-
-                    <a
-                      href="/my-cases/MC1021"
-                      className="case-arrow"
+                    <div
+                      style={{
+                        padding: "20px",
+                        color: "#e02323",
+                      }}
                     >
-                      →
-                    </a>
-
-                  </div>
-
-
-                  {/* CASE 3 */}
-                  <div className="case-item">
-
-                    <div className="case-number">
-                      MC
-                      <span>1018</span>
+                      Unable to load recent
+                      reports.
                     </div>
 
-                    <div className="case-info">
+                  )}
 
-                      <h3>
-                        Missing Child Report
-                      </h3>
 
-                      <p>
-                        Submitted on 10 August 2026
-                      </p>
+                  {/* NO CASES */}
 
-                    </div>
+                  {!loading &&
+                    !error &&
+                    dashboard.recentCases.length ===
+                      0 && (
 
-                    <span className="case-status resolved">
-                      Resolved
-                    </span>
-
-                    <a
-                      href="/my-cases/MC1018"
-                      className="case-arrow"
+                    <div
+                      style={{
+                        padding: "20px",
+                        color: "#69707a",
+                      }}
                     >
-                      →
-                    </a>
+                      No recent cases available.
+                    </div>
 
-                  </div>
+                  )}
+
+
+                  {/* DYNAMIC RECENT CASES */}
+
+                  {!loading &&
+                    !error &&
+                    dashboard.recentCases.map(
+                      (child) => (
+
+                        <Link
+                          key={child.caseId}
+                          to={`/child/${child.caseId}`}
+                          className="case-item"
+                        >
+
+                          <div className="case-number">
+
+                            MC
+
+                            <span>
+
+                              {String(
+                                child.caseId
+                              )
+                                .replace(
+                                  /^MC[-]?/i,
+                                  ""
+                                )}
+
+                            </span>
+
+                          </div>
+
+
+                          <div className="case-info">
+
+                            <h3>
+                              {child.name}
+                            </h3>
+
+
+                            <p>
+                              Reported on{" "}
+                              {formatDate(
+                                child.dateMissing
+                              )}
+                            </p>
+
+                          </div>
+
+
+                          <span
+                            className={`case-status ${
+                              child.status ===
+                              "Missing"
+                                ? "pending"
+                                : "resolved"
+                            }`}
+                          >
+                            {child.status}
+                          </span>
+
+
+                          <span className="case-arrow">
+                            →
+                          </span>
+
+
+                        </Link>
+
+                      )
+                    )}
+
 
                 </div>
 
@@ -561,7 +855,9 @@ function UserDashboard() {
               {/* =================================================
                   NOTIFICATIONS
               ================================================= */}
+
               <section className="dashboard-panel notifications-panel">
+
 
                 <div className="panel-top">
 
@@ -571,30 +867,38 @@ function UserDashboard() {
                       UPDATES
                     </span>
 
+
                     <h2>
                       Notifications
                     </h2>
 
                   </div>
 
-                  <a
-                    href="/notifications"
+
+                  <Link
+                    to="/notifications"
                     className="panel-view-link"
                   >
                     View all →
-                  </a>
+                  </Link>
 
                 </div>
 
 
                 <div className="notification-list">
 
+
                   {/* NOTIFICATION 1 */}
-                  <div className="dashboard-notification unread">
+
+                  <Link
+                    to="/notifications"
+                    className="dashboard-notification unread"
+                  >
 
                     <div className="notification-icon">
                       ✓
                     </div>
+
 
                     <div>
 
@@ -602,51 +906,67 @@ function UserDashboard() {
                         Report verified
                       </h4>
 
+
                       <p>
-                        Your report MC1024 has been verified.
+                        A case report has been
+                        verified.
                       </p>
 
+
                       <span>
-                        2 hours ago
+                        Recent update
                       </span>
 
                     </div>
 
-                  </div>
+                  </Link>
 
 
                   {/* NOTIFICATION 2 */}
-                  <div className="dashboard-notification">
+
+                  <Link
+                    to="/notifications"
+                    className="dashboard-notification"
+                  >
 
                     <div className="notification-icon">
                       ◉
                     </div>
 
+
                     <div>
 
                       <h4>
-                        Investigation started
+                        Investigation update
                       </h4>
 
+
                       <p>
-                        Case MC1021 is now under investigation.
+                        A missing-child case is
+                        currently under review.
                       </p>
 
+
                       <span>
-                        Yesterday
+                        Recent update
                       </span>
 
                     </div>
 
-                  </div>
+                  </Link>
 
 
                   {/* NOTIFICATION 3 */}
-                  <div className="dashboard-notification">
+
+                  <Link
+                    to="/notifications"
+                    className="dashboard-notification"
+                  >
 
                     <div className="notification-icon">
                       !
                     </div>
+
 
                     <div>
 
@@ -654,21 +974,26 @@ function UserDashboard() {
                         Important update
                       </h4>
 
+
                       <p>
-                        Please check your submitted case details.
+                        Please check the latest
+                        case information.
                       </p>
 
+
                       <span>
-                        2 days ago
+                        Recent update
                       </span>
 
                     </div>
 
-                  </div>
+                  </Link>
+
 
                 </div>
 
               </section>
+
 
             </div>
 
@@ -680,15 +1005,19 @@ function UserDashboard() {
         {/* =====================================================
             SAFETY / HELP BANNER
         ===================================================== */}
+
         <section className="dashboard-section dashboard-section-light">
 
           <div className="container">
 
+
             <div className="help-banner">
+
 
               <div className="help-icon">
                 !
               </div>
+
 
               <div className="help-content">
 
@@ -696,24 +1025,30 @@ function UserDashboard() {
                   NEED IMMEDIATE HELP?
                 </span>
 
+
                 <h2>
-                  If you have information about a missing child,
-                  report it as soon as possible.
+                  If you have information about
+                  a missing child, report it as
+                  soon as possible.
                 </h2>
 
+
                 <p>
-                  Every detail may help investigators locate
-                  a missing child.
+                  Every detail may help
+                  investigators locate a missing
+                  child.
                 </p>
 
               </div>
 
-              <a
-                href="/report-sighting"
-                className="dashboard-primary-btn"
+
+              <div
+                className="dashboard-primary-btn dashboard-disabled-btn"
+                aria-disabled="true"
               >
-                Report Information →
-              </a>
+                Report Information
+              </div>
+
 
             </div>
 
@@ -721,41 +1056,57 @@ function UserDashboard() {
 
         </section>
 
+
       </main>
 
 
       {/* =====================================================
           FOOTER
       ===================================================== */}
+
       <footer className="user-footer">
 
         <div className="container">
 
+
           <div className="footer-main">
+
 
             <div className="footer-brand">
 
-              <div className="footer-brand-mark">
-                M
-              </div>
+              <Link
+                to="/user-dashboard"
+                className="footer-brand-link"
+              >
 
-              <div className="footer-brand-text">
+                <div className="footer-brand-mark">
+                  M
+                </div>
 
-                <strong>
-                  Missing Child
-                </strong>
 
-                <span>
-                  Rescue Network
-                </span>
+                <div className="footer-brand-text">
 
-              </div>
+                  <strong>
+                    Missing Child
+                  </strong>
+
+
+                  <span>
+                    Rescue Network
+                  </span>
+
+                </div>
+
+              </Link>
 
             </div>
 
+
             <p>
-              Together, we can help bring missing children home.
+              Together, we can help bring
+              missing children home.
             </p>
+
 
           </div>
 
@@ -766,30 +1117,38 @@ function UserDashboard() {
               © 2026 Missing Child Rescue Network
             </span>
 
+
             <div>
 
-              <a href="/privacy">
+              <Link to="/privacy">
                 Privacy
-              </a>
+              </Link>
 
-              <a href="/terms">
+
+              <Link to="/terms">
                 Terms
-              </a>
+              </Link>
 
-              <a href="/help">
+
+              <Link to="/help">
                 Help
-              </a>
+              </Link>
 
             </div>
 
+
           </div>
+
 
         </div>
 
       </footer>
 
+
     </div>
+
   );
 }
+
 
 export default UserDashboard;

@@ -1,29 +1,39 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-import Home from "./pages/home";
 import UserDashboard from "./pages/user_dashboard";
 import SearchChildren from "./pages/search_children";
+import ChildDetails from "./pages/child_details";
 
 function App() {
   return (
     <BrowserRouter>
-
       <Routes>
 
-        <Route path="/" element={<Home />} />
-
+        {/* User Dashboard */}
         <Route
           path="/user-dashboard"
           element={<UserDashboard />}
         />
 
+        {/* Search Children */}
         <Route
           path="/search-children"
           element={<SearchChildren />}
         />
 
-      </Routes>
+        {/* Child Details */}
+        <Route
+          path="/child/:caseId"
+          element={<ChildDetails />}
+        />
 
+        {/* Default Page */}
+        <Route
+          path="*"
+          element={<UserDashboard />}
+        />
+
+      </Routes>
     </BrowserRouter>
   );
 }

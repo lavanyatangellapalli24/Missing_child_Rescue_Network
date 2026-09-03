@@ -11,13 +11,8 @@
 
   color: #171717;
 
-  /* Same global typography as every page */
   font-family: inherit;
 
-  /*
-   * Space between the common navbar and search page.
-   * Navbar is already part of normal document flow.
-   */
   padding-top: 32px;
 }
 
@@ -313,15 +308,12 @@
 
 
 /* =========================================================
-   LEFT FILTER SIDEBAR
+   FILTER SIDEBAR
 ========================================================= */
 
 .filter-sidebar {
   position: sticky;
 
-  /*
-   * Keep this below the common navbar.
-   */
   top: calc(var(--header-height) + 20px);
 
   height: fit-content;
@@ -352,8 +344,6 @@
     transparent;
 }
 
-
-/* Chrome / Edge / Safari */
 
 .filter-sidebar::-webkit-scrollbar {
   width: 5px;
@@ -518,7 +508,7 @@
 
 
 /* =========================================================
-   APPLY FILTER BUTTON
+   APPLY FILTER
 ========================================================= */
 
 .apply-filter-btn {
@@ -610,7 +600,7 @@
 
 
 /* =========================================================
-   RIGHT RESULTS SECTION
+   RESULTS
 ========================================================= */
 
 .results-section {
@@ -632,10 +622,6 @@
     #f7f7f7;
 }
 
-
-/* =========================================================
-   RESULTS SCROLLBAR
-========================================================= */
 
 .results-section::-webkit-scrollbar {
   width: 8px;
@@ -797,7 +783,7 @@
 .child-card-top {
   display: flex;
 
-  align-items: center;
+  align-items: flex-start;
 
   justify-content: space-between;
 
@@ -808,27 +794,80 @@
 
 
 /* =========================================================
-   CHILD AVATAR
+   CHILD PHOTO
+
+   IMPORTANT:
+   There is NO NAME inside this area.
 ========================================================= */
 
-.child-avatar {
+.child-photo-wrapper {
+  position: relative;
+
   display: grid;
 
   place-items: center;
 
-  width: 54px;
+  width: 100px;
 
-  height: 54px;
+  height: 100px;
 
-  border-radius: 50%;
+  overflow: hidden;
+
+  flex-shrink: 0;
+
+  border-radius: 14px;
+
+  background: #fff0f0;
+}
+
+
+.child-photo {
+  display: block;
+
+  width: 100%;
+
+  height: 100%;
+
+  object-fit: cover;
+
+  border-radius: 14px;
+}
+
+
+/* =========================================================
+   DEFAULT PHOTO FALLBACK
+
+   This is only an icon.
+   No child name is displayed.
+========================================================= */
+
+.child-photo-fallback {
+  position: absolute;
+
+  inset: 0;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  border-radius: 14px;
 
   background: #fff0f0;
 
   color: #e52323;
 
-  font-size: 1.2rem;
+  font-size: 2.3rem;
 
-  font-weight: 900;
+  opacity: 0;
+
+  pointer-events: none;
+}
+
+
+.child-photo-fallback.show {
+  opacity: 1;
 }
 
 
@@ -844,6 +883,8 @@
   font-size: 0.66rem;
 
   font-weight: 850;
+
+  white-space: nowrap;
 }
 
 
@@ -887,6 +928,9 @@
 
 /* =========================================================
    CHILD NAME
+
+   The name is ONLY here.
+   It is NOT inside the photo.
 ========================================================= */
 
 .child-card h3 {
@@ -897,6 +941,8 @@
   font-size: 1.18rem;
 
   font-weight: 800;
+
+  line-height: 1.3;
 }
 
 
@@ -1157,367 +1203,142 @@
 }
 
 
-.search-help-box a {
-  flex-shrink: 0;
-
-  padding: 12px 18px;
-
-  border-radius: 9px;
-
-  background: #e52323;
-
-  color: #ffffff;
-
-  font-size: 0.75rem;
-
-  font-weight: 850;
-
-  text-decoration: none;
-
-  transition:
-    background 0.2s ease,
-    transform 0.2s ease;
-}
-
-
-.search-help-box a:hover {
-  background: #c91d1d;
-
-  transform: translateY(-1px);
-}
-
-
 /* =========================================================
-   TABLET
+   ANIMATIONS
 ========================================================= */
-
-@media (max-width: 1000px) {
-
-  .search-layout {
-    grid-template-columns:
-      220px
-      minmax(0, 1fr);
-
-    gap: 20px;
-  }
-
-  .children-grid {
-    grid-template-columns: 1fr;
-  }
-
-}
-
-
-/* =========================================================
-   MOBILE
-========================================================= */
-
-@media (max-width: 700px) {
-
-  /*
-   * Do NOT add 65px/70px here.
-   * The main .search-page already has the common
-   * navbar spacing.
-   */
-
-  .search-hero {
-    padding: 40px 14px 24px;
-  }
-
-
-  .search-hero h1 {
-    font-size: 2.1rem;
-  }
-
-
-  .search-hero p {
-    font-size: 0.88rem;
-  }
-
-
-  .hero-search-box {
-    height: 54px;
-  }
-
-
-  .hero-search-box input {
-    padding: 0 15px;
-
-    font-size: 0.76rem;
-  }
-
-
-  .hero-search-box button {
-    width: 105px;
-
-    height: 44px;
-
-    font-size: 0.68rem;
-  }
-
-
-  /* =======================================================
-     MOBILE TABS
-  ======================================================= */
-
-  .search-tabs {
-    justify-content: flex-start;
-
-    flex-wrap: nowrap;
-
-    overflow-x: auto;
-
-    padding-bottom: 5px;
-  }
-
-
-  .search-tabs button {
-    flex-shrink: 0;
-  }
-
-
-  /* =======================================================
-     MOBILE MAIN
-  ======================================================= */
-
-  .search-main {
-    padding:
-      30px 14px 55px;
-  }
-
-
-  /* =======================================================
-     MOBILE FILTER + RESULTS
-  ======================================================= */
-
-  .search-layout {
-    display: block;
-  }
-
-
-  .filter-sidebar {
-    position: static;
-
-    max-height: none;
-
-    overflow: visible;
-
-    margin-bottom: 30px;
-  }
-
-
-  .results-section {
-    height: auto;
-
-    max-height: none;
-
-    overflow: visible;
-
-    padding-right: 0;
-  }
-
-
-  /* =======================================================
-     MOBILE RESULTS
-  ======================================================= */
-
-  .results-header {
-    align-items: flex-start;
-
-    flex-direction: column;
-
-    gap: 10px;
-  }
-
-
-  .results-view {
-    align-self: flex-start;
-  }
-
-
-  .children-grid {
-    grid-template-columns: 1fr;
-  }
-
-
-  /* =======================================================
-     MOBILE HELP
-  ======================================================= */
-
-  .search-help {
-    padding: 35px 14px;
-  }
-
-
-  .search-help-box {
-    align-items: flex-start;
-
-    flex-direction: column;
-  }
-
-
-  .search-help-box a {
-    width: 100%;
-
-    text-align: center;
-
-    box-sizing: border-box;
-  }
-
-}
-
-
-/* =========================================================
-   SMALL MOBILE
-========================================================= */
-
-@media (max-width: 480px) {
-
-  /*
-   * Removed the old padding-top: 65px.
-   * .search-page handles the spacing consistently.
-   */
-
-  .search-hero h1 {
-    font-size: 1.85rem;
-  }
-
-
-  .search-eyebrow {
-    font-size: 0.65rem;
-  }
-
-
-  .hero-search-box button {
-    width: 90px;
-
-    font-size: 0.66rem;
-  }
-
-
-  .filter-sidebar {
-    padding: 18px;
-  }
-
-
-  .filter-sidebar-header {
-    align-items: center;
-  }
-
-
-  .child-card-top {
-    padding:
-      17px 17px 9px;
-  }
-
-
-  .child-card-body {
-    padding:
-      9px 17px 17px;
-  }
-
-  /* =========================================================
-   SEARCH PAGE ANIMATIONS
-========================================================= */
-
-/* Main animation */
 
 @keyframes searchFadeUp {
+
   from {
     opacity: 0;
-    transform: translateY(25px);
+
+    transform:
+      translateY(25px);
   }
 
   to {
     opacity: 1;
-    transform: translateY(0);
+
+    transform:
+      translateY(0);
   }
+
 }
 
 
 @keyframes searchFadeLeft {
+
   from {
     opacity: 0;
-    transform: translateX(-30px);
+
+    transform:
+      translateX(-30px);
   }
 
   to {
     opacity: 1;
-    transform: translateX(0);
+
+    transform:
+      translateX(0);
   }
+
 }
 
 
 @keyframes searchFadeRight {
+
   from {
     opacity: 0;
-    transform: translateX(30px);
+
+    transform:
+      translateX(30px);
   }
 
   to {
     opacity: 1;
-    transform: translateX(0);
+
+    transform:
+      translateX(0);
   }
+
 }
 
 
 /* =========================================================
-   HERO ANIMATION
+   HERO ANIMATIONS
 ========================================================= */
 
 .search-eyebrow {
-  animation: searchFadeUp 0.7s ease both;
+  animation:
+    searchFadeUp
+    0.7s
+    ease
+    both;
 }
 
 
 .search-hero h1 {
-  animation: searchFadeUp 0.7s ease 0.1s both;
+  animation:
+    searchFadeUp
+    0.7s
+    ease
+    0.1s
+    both;
 }
 
 
 .search-hero p {
-  animation: searchFadeUp 0.7s ease 0.2s both;
+  animation:
+    searchFadeUp
+    0.7s
+    ease
+    0.2s
+    both;
 }
 
-
-/* =========================================================
-   SEARCH BAR
-========================================================= */
 
 .hero-search-box {
-  animation: searchFadeUp 0.7s ease 0.3s both;
+  animation:
+    searchFadeUp
+    0.7s
+    ease
+    0.3s
+    both;
 }
 
-
-/* =========================================================
-   SEARCH TABS
-========================================================= */
 
 .search-tabs {
-  animation: searchFadeUp 0.7s ease 0.4s both;
+  animation:
+    searchFadeUp
+    0.7s
+    ease
+    0.4s
+    both;
 }
 
-
-/* =========================================================
-   FILTER SIDEBAR
-========================================================= */
 
 .filter-sidebar {
-  animation: searchFadeLeft 0.8s ease 0.3s both;
+  animation:
+    searchFadeLeft
+    0.8s
+    ease
+    0.3s
+    both;
 }
 
-
-/* =========================================================
-   RESULTS
-========================================================= */
 
 .results-header {
-  animation: searchFadeRight 0.8s ease 0.35s both;
+  animation:
+    searchFadeRight
+    0.8s
+    ease
+    0.35s
+    both;
 }
 
 
 /* =========================================================
-   RESULT CARDS
+   CARD ANIMATION
 ========================================================= */
 
 .child-card {
@@ -1572,37 +1393,7 @@
 
 
 /* =========================================================
-   HELP SECTION
-========================================================= */
-
-.search-help-box {
-  animation: searchFadeUp 0.8s ease 0.4s both;
-}
-
-
-/* =========================================================
-   HOVER EFFECT FOR CARDS
-========================================================= */
-
-.child-card {
-  transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease,
-    border-color 0.3s ease;
-}
-
-
-.child-card:hover {
-  transform: translateY(-7px);
-
-  box-shadow:
-    0 16px 35px
-    rgba(0, 0, 0, 0.09);
-}
-
-
-/* =========================================================
-   BUTTON HOVER
+   BUTTON EFFECTS
 ========================================================= */
 
 .hero-search-box button,
@@ -1627,20 +1418,208 @@
 
 
 /* =========================================================
-   TAB HOVER
+   TABLET
 ========================================================= */
 
-.search-tabs button {
-  transition:
-    transform 0.2s ease,
-    background 0.2s ease,
-    color 0.2s ease,
-    border-color 0.2s ease;
+@media (max-width: 1000px) {
+
+  .search-layout {
+    grid-template-columns:
+      220px
+      minmax(0, 1fr);
+
+    gap: 20px;
+  }
+
+
+  .children-grid {
+    grid-template-columns: 1fr;
+  }
+
 }
 
 
-.search-tabs button:hover {
-  transform: translateY(-2px);
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 700px) {
+
+  .search-hero {
+    padding:
+      40px 14px 24px;
+  }
+
+
+  .search-hero h1 {
+    font-size: 2.1rem;
+  }
+
+
+  .search-hero p {
+    font-size: 0.88rem;
+  }
+
+
+  .hero-search-box {
+    height: 54px;
+  }
+
+
+  .hero-search-box input {
+    padding: 0 15px;
+
+    font-size: 0.76rem;
+  }
+
+
+  .hero-search-box button {
+    width: 105px;
+
+    height: 44px;
+
+    font-size: 0.68rem;
+  }
+
+
+  .search-tabs {
+    justify-content: flex-start;
+
+    flex-wrap: nowrap;
+
+    overflow-x: auto;
+
+    padding-bottom: 5px;
+  }
+
+
+  .search-tabs button {
+    flex-shrink: 0;
+  }
+
+
+  .search-main {
+    padding:
+      30px 14px 55px;
+  }
+
+
+  .search-layout {
+    display: block;
+  }
+
+
+  .filter-sidebar {
+    position: static;
+
+    max-height: none;
+
+    overflow: visible;
+
+    margin-bottom: 30px;
+  }
+
+
+  .results-section {
+    height: auto;
+
+    max-height: none;
+
+    overflow: visible;
+
+    padding-right: 0;
+  }
+
+
+  .results-header {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 10px;
+  }
+
+
+  .results-view {
+    align-self: flex-start;
+  }
+
+
+  .children-grid {
+    grid-template-columns: 1fr;
+  }
+
+
+  .search-help {
+    padding: 35px 14px;
+  }
+
+
+  .search-help-box {
+    align-items: flex-start;
+
+    flex-direction: column;
+  }
+
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+
+  .search-hero h1 {
+    font-size: 1.85rem;
+  }
+
+
+  .search-eyebrow {
+    font-size: 0.65rem;
+  }
+
+
+  .hero-search-box button {
+    width: 90px;
+
+    font-size: 0.66rem;
+  }
+
+
+  .filter-sidebar {
+    padding: 18px;
+  }
+
+
+  .filter-sidebar-header {
+    align-items: center;
+  }
+
+
+  .child-card-top {
+    padding:
+      17px 17px 9px;
+  }
+
+
+  .child-card-body {
+    padding:
+      9px 17px 17px;
+  }
+
+
+  .child-photo-wrapper {
+    width: 85px;
+
+    height: 85px;
+  }
+
+
+  .child-photo-fallback {
+    font-size: 2rem;
+  }
+
 }
 
 
@@ -1657,15 +1636,12 @@
   .search-tabs,
   .filter-sidebar,
   .results-header,
-  .child-card,
-  .search-help-box {
+  .child-card {
     animation: none;
 
     opacity: 1;
 
     transform: none;
   }
-
-}
 
 }

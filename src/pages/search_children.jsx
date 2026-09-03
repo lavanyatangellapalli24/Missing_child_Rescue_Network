@@ -1,111 +1,16 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/navbar";
+
+import "../styles/mcrn.css";
 import "../styles/search_children.css";
 
-/* =========================================================
-   SAMPLE CHILD DATA
 
-   Replace this later with your API/backend data.
+/* =========================================================
+   DEFAULT CHILD PHOTO
 ========================================================= */
 
-const childrenData = [
-  {
-    id: "MC1024",
-    name: "Aarav Kumar",
-    age: 8,
-    gender: "Male",
-    location: "Hyderabad, Telangana",
-    dateMissing: "18 August 2026",
-    status: "Missing",
-    sighted: false,
-    reportedThisWeek: true,
-  },
-
-  {
-    id: "MC1021",
-    name: "Ananya Sharma",
-    age: 11,
-    gender: "Female",
-    location: "Vijayawada, Andhra Pradesh",
-    dateMissing: "15 August 2026",
-    status: "Missing",
-    sighted: true,
-    reportedThisWeek: true,
-  },
-
-  {
-    id: "MC1018",
-    name: "Rahul Reddy",
-    age: 7,
-    gender: "Male",
-    location: "Warangal, Telangana",
-    dateMissing: "10 August 2026",
-    status: "Reunited",
-    sighted: false,
-    reportedThisWeek: false,
-  },
-
-  {
-    id: "MC1015",
-    name: "Diya Patel",
-    age: 10,
-    gender: "Female",
-    location: "Bengaluru, Karnataka",
-    dateMissing: "8 August 2026",
-    status: "Missing",
-    sighted: true,
-    reportedThisWeek: true,
-  },
-
-  {
-    id: "MC1012",
-    name: "Vihaan Singh",
-    age: 6,
-    gender: "Male",
-    location: "Chennai, Tamil Nadu",
-    dateMissing: "5 August 2026",
-    status: "Missing",
-    sighted: false,
-    reportedThisWeek: false,
-  },
-
-  {
-    id: "MC1009",
-    name: "Meera Das",
-    age: 9,
-    gender: "Female",
-    location: "Kolkata, West Bengal",
-    dateMissing: "2 August 2026",
-    status: "Reunited",
-    sighted: false,
-    reportedThisWeek: false,
-  },
-
-  {
-    id: "MC1007",
-    name: "Arjun Rao",
-    age: 12,
-    gender: "Male",
-    location: "Visakhapatnam, Andhra Pradesh",
-    dateMissing: "20 August 2026",
-    status: "Missing",
-    sighted: false,
-    reportedThisWeek: true,
-  },
-
-  {
-    id: "MC1004",
-    name: "Ishita Roy",
-    age: 5,
-    gender: "Female",
-    location: "Kochi, Kerala",
-    dateMissing: "19 August 2026",
-    status: "Missing",
-    sighted: true,
-    reportedThisWeek: true,
-  },
-];
+const DEFAULT_CHILD_IMAGE = "/images/default-child.jpg";
 
 
 /* =========================================================
@@ -117,7 +22,6 @@ const searchTabs = [
   "Missing",
   "Recently Sighted",
   "Reunited",
-  "Reported This Week",
 ];
 
 
@@ -126,10 +30,36 @@ const searchTabs = [
 ========================================================= */
 
 function SearchChildren() {
+
+  /* =======================================================
+     CHILDREN DATA FROM BACKEND
+  ======================================================= */
+
+  const [children, setChildren] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+
+  const [error, setError] = useState("");
+
+
+  /* =======================================================
+     SEARCH
+  ======================================================= */
+
   const [searchTerm, setSearchTerm] = useState("");
+
+
+  /* =======================================================
+     QUICK TAB
+  ======================================================= */
 
   const [activeTab, setActiveTab] =
     useState("All Cases");
+
+
+  /* =======================================================
+     FILTERS
+  ======================================================= */
 
   const [filters, setFilters] = useState({
     age: "",
@@ -140,14 +70,188 @@ function SearchChildren() {
 
 
   /* =======================================================
+     FETCH CHILDREN FROM BACKEND
+  ======================================================= */
+
+  const fetchChildren = async () => {
+
+    try {
+
+      setLoading(true);
+      setError("");
+
+      const params = new URLSearchParams();
+
+
+      /* SEARCH */
+
+      if (searchTerm.trim() !== "") {
+        params.append(
+          "search",
+          searchTerm.trim()
+        );
+      }
+
+
+      /* AGE */
+
+      if (filters.age !== "") {
+        params.append(
+          "age",
+          filters.age
+        );
+      }
+
+
+      /* GENDER */
+
+      if (filters.gender !== "") {
+        params.append(
+          "gender",
+          filters.gender
+        );
+      }
+
+
+      /* LOCATION */
+
+      if (filters.location.trim() !== "") {
+        params.append(
+          "location",
+          filters.location.trim()
+        );
+      }
+
+
+      /* STATUS */
+
+      if (filters.status !== "") {
+        params.append(
+          "status",
+          filters.status
+        );
+      }
+
+
+      /* RECENTLY SIGHTED */
+
+      if (activeTab === "Recently Sighted") {
+        params.append(
+          "sighted",
+          "true"
+        );
+      }
+
+
+      /* MISSING TAB */
+
+      if (activeTab === "Missing") {
+        params.append(
+          "status",
+          "Missing"
+        );
+      }
+
+
+      /* REUNITED TAB */
+
+      if (activeTab === "Reunited") {
+        params.append(
+          "status",
+          "Reunited"
+        );
+      }
+
+
+      const queryString =
+        params.toString();
+
+
+      const response = await fetch(
+        `http://localhost:5000/api/children${
+          queryString
+            ? `?${queryString}`
+            : ""
+        }`
+      );
+
+
+      if (!response.ok) {
+        throw new Error(
+          "Failed to fetch children"
+        );
+      }
+
+
+      const result =
+        await response.json();
+
+
+      if (!result.success) {
+        throw new Error(
+          result.message ||
+          "Failed to fetch children"
+        );
+      }
+
+
+      setChildren(result.data || []);
+
+    } catch (err) {
+
+      console.error(
+        "Search children error:",
+        err
+      );
+
+      setError(
+        "Unable to load children data. Please make sure the backend server is running."
+      );
+
+      setChildren([]);
+
+    } finally {
+
+      setLoading(false);
+
+    }
+
+  };
+
+
+  /* =======================================================
+     LOAD CHILDREN
+
+     Runs whenever search/filter/tab changes
+  ======================================================= */
+
+  useEffect(() => {
+
+    fetchChildren();
+
+  }, [
+    searchTerm,
+    filters,
+    activeTab,
+  ]);
+
+
+  /* =======================================================
      UPDATE FILTER
   ======================================================= */
 
-  const updateFilter = (name, value) => {
-    setFilters((previousFilters) => ({
-      ...previousFilters,
-      [name]: value,
-    }));
+  const updateFilter = (
+    name,
+    value
+  ) => {
+
+    setFilters(
+      (previousFilters) => ({
+        ...previousFilters,
+        [name]: value,
+      })
+    );
+
   };
 
 
@@ -156,6 +260,7 @@ function SearchChildren() {
   ======================================================= */
 
   const clearFilters = () => {
+
     setSearchTerm("");
 
     setActiveTab("All Cases");
@@ -166,6 +271,7 @@ function SearchChildren() {
       location: "",
       status: "",
     });
+
   };
 
 
@@ -174,98 +280,28 @@ function SearchChildren() {
   ======================================================= */
 
   const handleTabChange = (tab) => {
+
     setActiveTab(tab);
+
   };
 
 
   /* =======================================================
-     FILTER CHILDREN
+     SCROLL TO RESULTS
   ======================================================= */
 
-  const filteredChildren = useMemo(() => {
-    return childrenData.filter((child) => {
+  const scrollToResults = () => {
 
-      const search =
-        searchTerm.trim().toLowerCase();
+    document
+      .getElementById(
+        "search-results"
+      )
+      ?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
 
-      const matchesSearch =
-        search === "" ||
-        child.name
-          .toLowerCase()
-          .includes(search) ||
-        child.id
-          .toLowerCase()
-          .includes(search) ||
-        child.location
-          .toLowerCase()
-          .includes(search);
-
-
-      const matchesAge =
-        filters.age === "" ||
-        child.age === Number(filters.age);
-
-
-      const matchesGender =
-        filters.gender === "" ||
-        child.gender === filters.gender;
-
-
-      const matchesLocation =
-        filters.location === "" ||
-        child.location
-          .toLowerCase()
-          .includes(
-            filters.location.toLowerCase()
-          );
-
-
-      const matchesStatus =
-        filters.status === "" ||
-        child.status === filters.status;
-
-
-      let matchesTab = true;
-
-
-      if (activeTab === "Missing") {
-        matchesTab =
-          child.status === "Missing";
-      }
-
-
-      if (activeTab === "Recently Sighted") {
-        matchesTab =
-          child.sighted === true;
-      }
-
-
-      if (activeTab === "Reunited") {
-        matchesTab =
-          child.status === "Reunited";
-      }
-
-
-      if (activeTab === "Reported This Week") {
-        matchesTab =
-          child.reportedThisWeek === true;
-      }
-
-
-      return (
-        matchesSearch &&
-        matchesAge &&
-        matchesGender &&
-        matchesLocation &&
-        matchesStatus &&
-        matchesTab
-      );
-    });
-  }, [
-    searchTerm,
-    activeTab,
-    filters,
-  ]);
+  };
 
 
   /* =======================================================
@@ -273,6 +309,7 @@ function SearchChildren() {
   ======================================================= */
 
   return (
+
     <div className="search-page">
 
       {/* =================================================
@@ -284,7 +321,6 @@ function SearchChildren() {
 
       {/* =================================================
           SEARCH HERO
-          ONLY THIS SECTION HAS BEEN MODIFIED
       ================================================= */}
 
       <section className="search-hero">
@@ -298,19 +334,20 @@ function SearchChildren() {
 
           <h1>
             Find the Child{" "}
-            <span>You're Looking For</span>
+            <span>
+              You're Looking For
+            </span>
           </h1>
 
 
           <p>
-            Search reported missing-child cases
-            by name, case ID, age, gender or location.
+            Search reported missing-child
+            cases by name, case ID, age,
+            gender or location.
           </p>
 
 
-          {/* =========================================
-              MAIN SEARCH BAR
-          ========================================== */}
+          {/* SEARCH BAR */}
 
           <div className="hero-search-box">
 
@@ -322,6 +359,15 @@ function SearchChildren() {
                   event.target.value
                 )
               }
+              onKeyDown={(event) => {
+
+                if (
+                  event.key === "Enter"
+                ) {
+                  scrollToResults();
+                }
+
+              }}
               placeholder="Enter child's name, case ID, city or location..."
               aria-label="Search missing children"
             />
@@ -329,16 +375,7 @@ function SearchChildren() {
 
             <button
               type="button"
-              onClick={() => {
-                document
-                  .getElementById(
-                    "search-results"
-                  )
-                  ?.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start",
-                  });
-              }}
+              onClick={scrollToResults}
             >
               Search Cases
             </button>
@@ -346,30 +383,32 @@ function SearchChildren() {
           </div>
 
 
-          {/* =========================================
-              QUICK SEARCH TABS
-          ========================================== */}
+          {/* QUICK SEARCH TABS */}
 
           <div className="search-tabs">
 
-            {searchTabs.map((tab) => (
+            {searchTabs.map(
+              (tab) => (
 
-              <button
-                key={tab}
-                type="button"
-                className={
-                  activeTab === tab
-                    ? "active"
-                    : ""
-                }
-                onClick={() =>
-                  handleTabChange(tab)
-                }
-              >
-                {tab}
-              </button>
+                <button
+                  key={tab}
+                  type="button"
+                  className={
+                    activeTab === tab
+                      ? "active"
+                      : ""
+                  }
+                  onClick={() =>
+                    handleTabChange(
+                      tab
+                    )
+                  }
+                >
+                  {tab}
+                </button>
 
-            ))}
+              )
+            )}
 
           </div>
 
@@ -380,7 +419,6 @@ function SearchChildren() {
 
       {/* =================================================
           SEARCH CONTENT
-          UNCHANGED
       ================================================= */}
 
       <main
@@ -451,16 +489,20 @@ function SearchChildren() {
                     { length: 18 },
                     (_, index) => {
 
-                      const age = index + 1;
+                      const age =
+                        index + 1;
 
                       return (
+
                         <option
                           key={age}
                           value={age}
                         >
                           {age} years
                         </option>
+
                       );
+
                     }
                   )}
 
@@ -570,16 +612,7 @@ function SearchChildren() {
               <button
                 type="button"
                 className="apply-filter-btn"
-                onClick={() => {
-                  document
-                    .getElementById(
-                      "search-results"
-                    )
-                    ?.scrollIntoView({
-                      behavior: "smooth",
-                      block: "start",
-                    });
-                }}
+                onClick={scrollToResults}
               >
                 Apply Filters
               </button>
@@ -598,28 +631,44 @@ function SearchChildren() {
                     ACTIVE FILTERS
                   </span>
 
+
                   {filters.age && (
+
                     <small>
                       Age: {filters.age}
                     </small>
+
                   )}
 
+
                   {filters.gender && (
+
                     <small>
                       Gender: {filters.gender}
                     </small>
+
                   )}
+
 
                   {filters.location && (
+
                     <small>
-                      Location: {filters.location}
+                      Location: {
+                        filters.location
+                      }
                     </small>
+
                   )}
 
+
                   {filters.status && (
+
                     <small>
-                      Status: {filters.status}
+                      Status: {
+                        filters.status
+                      }
                     </small>
+
                   )}
 
                 </div>
@@ -630,7 +679,7 @@ function SearchChildren() {
 
 
             {/* =================================================
-                RIGHT RESULTS SECTION
+                RESULTS
             ================================================= */}
 
             <section className="results-section">
@@ -645,13 +694,14 @@ function SearchChildren() {
 
                   <h2>
 
-                    {filteredChildren.length}{" "}
-
-                    {filteredChildren.length === 1
-                      ? "Case"
-                      : "Cases"}{" "}
-
-                    Found
+                    {loading
+                      ? "Loading..."
+                      : `${children.length} ${
+                          children.length === 1
+                            ? "Case"
+                            : "Cases"
+                        } Found`
+                    }
 
                   </h2>
 
@@ -674,14 +724,74 @@ function SearchChildren() {
 
 
               {/* =================================================
-                  CHILDREN RESULTS
+                  ERROR
               ================================================= */}
 
-              {filteredChildren.length > 0 ? (
+              {error && (
+
+                <div className="no-results">
+
+                  <div className="no-results-icon">
+                    ⚠️
+                  </div>
+
+                  <h3>
+                    Unable to load cases
+                  </h3>
+
+                  <p>
+                    {error}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={fetchChildren}
+                  >
+                    Try Again
+                  </button>
+
+                </div>
+
+              )}
+
+
+              {/* =================================================
+                  LOADING
+              ================================================= */}
+
+              {loading && !error && (
+
+                <div className="no-results">
+
+                  <div className="no-results-icon">
+                    ⏳
+                  </div>
+
+                  <h3>
+                    Loading cases...
+                  </h3>
+
+                  <p>
+                    Fetching missing-child
+                    cases from the database.
+                  </p>
+
+                </div>
+
+              )}
+
+
+              {/* =================================================
+                  CHILDREN
+              ================================================= */}
+
+              {!loading &&
+                !error &&
+                children.length > 0 && (
 
                 <div className="children-grid">
 
-                  {filteredChildren.map(
+                  {children.map(
                     (child) => (
 
                       <article
@@ -689,16 +799,33 @@ function SearchChildren() {
                         key={child.id}
                       >
 
+                        {/* CARD TOP */}
+
                         <div className="child-card-top">
 
-                          <div className="child-avatar">
+                          {/* PHOTO */}
 
-                            {child.name
-                              .charAt(0)
-                              .toUpperCase()}
+                          <div className="child-photo-wrapper">
+
+                            <img
+                              className="child-photo"
+                              src={
+                                child.photo ||
+                                DEFAULT_CHILD_IMAGE
+                              }
+                              alt="Missing child"
+                              onError={(event) => {
+
+                                event.currentTarget.src =
+                                  DEFAULT_CHILD_IMAGE;
+
+                              }}
+                            />
 
                           </div>
 
+
+                          {/* STATUS */}
 
                           <span
                             className={`status-badge ${
@@ -714,6 +841,8 @@ function SearchChildren() {
                         </div>
 
 
+                        {/* CARD BODY */}
+
                         <div className="child-card-body">
 
                           <span className="case-id">
@@ -725,6 +854,8 @@ function SearchChildren() {
                             {child.name}
                           </h3>
 
+
+                          {/* CHILD INFO */}
 
                           <div className="child-info">
 
@@ -756,6 +887,8 @@ function SearchChildren() {
                           </div>
 
 
+                          {/* LOCATION */}
+
                           <div className="child-location">
 
                             <span className="location-dot">
@@ -776,6 +909,8 @@ function SearchChildren() {
 
                           </div>
 
+
+                          {/* CARD FOOTER */}
 
                           <div className="card-footer">
 
@@ -802,7 +937,16 @@ function SearchChildren() {
 
                 </div>
 
-              ) : (
+              )}
+
+
+              {/* =================================================
+                  NO RESULTS
+              ================================================= */}
+
+              {!loading &&
+                !error &&
+                children.length === 0 && (
 
                 <div className="no-results">
 
@@ -841,8 +985,7 @@ function SearchChildren() {
 
 
       {/* =================================================
-          HELP / REPORT SIGHTING
-          UNCHANGED
+          HELP SECTION
       ================================================= */}
 
       <section className="search-help">
@@ -870,11 +1013,6 @@ function SearchChildren() {
 
             </div>
 
-
-            <Link to="/report-sighting">
-              Report a Sighting →
-            </Link>
-
           </div>
 
         </div>
@@ -882,7 +1020,9 @@ function SearchChildren() {
       </section>
 
     </div>
+
   );
+
 }
 
 

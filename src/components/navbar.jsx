@@ -39,7 +39,7 @@ function Navbar() {
             }
           >
             <span className="common-nav-icon">⌂</span>
-            Dashboard
+            Home
           </NavLink>
 
 
@@ -91,7 +91,7 @@ function Navbar() {
             }
           >
             <span className="common-nav-icon">▤</span>
-            My Reports
+            About Us
           </NavLink>
 
         </nav>
@@ -108,7 +108,7 @@ function Navbar() {
             className="common-notification"
             aria-label="Notifications"
           >
-            <span>♢</span>
+            <span>🔔</span>
             <i>3</i>
           </NavLink>
 

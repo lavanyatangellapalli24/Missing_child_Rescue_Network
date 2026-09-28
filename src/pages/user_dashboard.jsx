@@ -379,9 +379,9 @@ function UserDashboard() {
 
               {/* SIGHTING */}
 
-              <div
-                className="action-card action-card-disabled"
-                aria-disabled="true"
+              <Link
+                to="/report-sighting"
+                className="action-card action-card-highlight"
               >
 
                 <div className="action-icon">
@@ -404,13 +404,11 @@ function UserDashboard() {
 
 
                   <span className="action-link">
-                    Report sighting
+                    Report sighting →
                   </span>
 
                 </div>
-
-              </div>
-
+              </Link>
 
               {/* MY REPORTS */}
 
@@ -1042,13 +1040,7 @@ function UserDashboard() {
               </div>
 
 
-              <div
-                className="dashboard-primary-btn dashboard-disabled-btn"
-                aria-disabled="true"
-              >
-                Report Information
-              </div>
-
+              
 
             </div>
 

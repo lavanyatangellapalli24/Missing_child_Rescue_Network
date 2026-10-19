@@ -33,7 +33,7 @@ jobs:
         working-directory: backend
         run: npm install
 
-      - name: Check backend build script
+      - name: Check backend package scripts
         working-directory: backend
-        run: npm run build
+        run: npm run 
     

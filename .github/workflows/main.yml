@@ -1,0 +1,26 @@
+name: Node.js Project Check
+
+on:
+  push:
+    branches: [main, admin]
+  pull_request:
+    branches: [main, admin]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check frontend
+        working-directory: .
+        run: |
+          npm install
+          npm run build

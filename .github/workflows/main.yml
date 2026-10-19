@@ -2,9 +2,9 @@ name: Package JSON Check
 
 on:
   push:
-    branches: [main, admin]
+    branches: [main, admin,vercel-deployment]
   pull_request:
-    branches: [main, admin]
+    branches: [main, admin,vercel-deployment]
 
 jobs:
   package-check:

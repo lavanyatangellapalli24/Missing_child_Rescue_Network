@@ -1,4 +1,4 @@
-name: Node.js Project Check
+name: Package JSON Check
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
     branches: [main, admin]
 
 jobs:
-  check:
+  package-check:
     runs-on: ubuntu-latest
 
     steps:
@@ -19,8 +19,11 @@ jobs:
         with:
           node-version: 24
 
-      - name: Check frontend
-        working-directory: .
-        run: |
-          npm install
-          npm run build
+      - name: Check package.json syntax
+        run: node -e "JSON.parse(require('fs').readFileSync('package.json', 'utf8')); console.log('package.json is valid JSON')"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build project
+        run: npm run build
